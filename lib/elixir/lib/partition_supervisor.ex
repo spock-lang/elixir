@@ -321,6 +321,10 @@ defmodule PartitionSupervisor do
         register_child(partition, pid)
         {:ok, pid, info}
 
+      :ignore ->
+        register_child(partition, :undefined)
+        :ignore
+
       other ->
         other
     end
