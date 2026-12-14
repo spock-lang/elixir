@@ -385,17 +385,16 @@ defmodule PartitionSupervisor do
           for id <- current..(partitions - 1) do
             case Supervisor.restart_child(supervisor, id) do
               {:ok, _} ->
-                :ok
+                :ets.insert(table, {:partitions, id + 1, max})
 
               {:ok, _, _} ->
-                :ok
+                :ets.insert(table, {:partitions, id + 1, max})
 
               {:error, reason} ->
                 raise "cannot restart partition #{id} of PartitionSupervisor #{inspect(name)} due to reason #{inspect(reason)}"
             end
           end
 
-          :ets.insert(table, {:partitions, partitions, max})
           current
 
         [{:partitions, current, max}] when partitions < current ->
